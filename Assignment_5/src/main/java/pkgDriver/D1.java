@@ -12,144 +12,192 @@ import pkgSlUtils.SlWindowManager;
 import java.nio.FloatBuffer;
 
 import static org.lwjgl.opengl.GL11.*;
+import static org.lwjgl.opengl.GL15.*;
 import static org.lwjgl.opengl.GL20.*;
+import static pkgDriver.SlSpot.*;
 
 public class D1 {
     private final Matrix4f viewProjMatrix = new Matrix4f();
     private FloatBuffer matrixBuffer;
     private SlWindowManager windowManager;
-    private SlSpot spotConfig;
     private int vpMatLocation;
     private int renderColorLocation;
+
+    // Grid configuration
+    private static final int GRID_ROWS = 11;
+    private static final int GRID_COLS = 7;
+    private static final float SQUARE_SIZE = 50.0f;
+    private static final float GRID_PADDING = 10.0f;
+    private static final float GRID_OFFSET = 50.0f;
 
     public static void main(String[] myArgs) {
         new D1().render();
     }
 
-    private float[] getVertices(int fbWidth, int fbHeight) {
-        float squareSize = spotConfig.getSquareSize();
-        int rows = spotConfig.getGridRows();
-        int cols = spotConfig.getGridCols();
-        float padding = spotConfig.getGridPadding();
-        float offset = spotConfig.getGridOffset();
-        // Calculate aspect ratio and world dimensions
-        float aspect = (float) fbWidth / (float) fbHeight;
-        float halfWorldX = spotConfig.getHalfWorldY() * aspect;
-        float halfWorldY = spotConfig.getHalfWorldY();
-
-        float worldWidth = halfWorldX * 2;
-        float worldHeight = halfWorldY * 2;
-
-        // Create vertices for all squares
-        int totalSquares = rows * cols;
+    private float[] getVertices() {
+        // Create vertices for all squares in screen space
+        int totalSquares = GRID_ROWS * GRID_COLS;
         float[] vertices = new float[totalSquares * 8]; // 4 vertices * 2 coordinates per square
 
         int vertexIndex = 0;
-        for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < cols; col++) {
-                // Calculate position in window coordinates (pixel space)
-                float X = offset + col * (squareSize + padding);
-                float Y = offset + row * (squareSize + padding);
-
-                // Convert window pixel coordinates to world coordinates
-                // X: map [0, fbWidth] to [-halfWorldX, halfWorldX]
-                // Y: map [0, fbHeight to [halfWorldY, -halfWorldY] (Y is inverted in window space)
-                float xMin = -halfWorldX + (X / fbWidth) * worldWidth;
-                float xMax = -halfWorldX + ((X + squareSize) / fbWidth) * worldWidth;
-                float yMax = halfWorldY - (Y / fbHeight) * worldHeight;
-                float yMin = halfWorldY - ((Y + squareSize) / fbHeight) * worldHeight;
+        for (int row = 0; row < GRID_ROWS; row++) {
+            for (int col = 0; col < GRID_COLS; col++) {
+                // Calculate position in screen space
+                float x = GRID_OFFSET + col * (SQUARE_SIZE + GRID_PADDING);
+                float y = GRID_OFFSET + row * (SQUARE_SIZE + GRID_PADDING);
 
                 // Bottom-left
-                vertices[vertexIndex++] = xMin;
-                vertices[vertexIndex++] = yMin;
+                vertices[vertexIndex++] = x;
+                vertices[vertexIndex++] = y;
 
                 // Bottom-right
-                vertices[vertexIndex++] = xMax;
-                vertices[vertexIndex++] = yMin;
+                vertices[vertexIndex++] = x + SQUARE_SIZE;
+                vertices[vertexIndex++] = y;
 
                 // Top-right
-                vertices[vertexIndex++] = xMax;
-                vertices[vertexIndex++] = yMax;
+                vertices[vertexIndex++] = x + SQUARE_SIZE;
+                vertices[vertexIndex++] = y + SQUARE_SIZE;
 
                 // Top-left
-                vertices[vertexIndex++] = xMin;
-                vertices[vertexIndex++] = yMax;
+                vertices[vertexIndex++] = x;
+                vertices[vertexIndex++] = y + SQUARE_SIZE;
             }
         }
 
         return vertices;
-    } //getVertices()
+    }
+
+    private int[] generateIndices() {
+        int totalSquares = GRID_ROWS * GRID_COLS;
+        int vertexCount = totalSquares * 6; // 6 indices per square
+        int[] indices = new int[vertexCount];
+
+        int indexPos = 0;
+        for (int i = 0; i < totalSquares; i++) {
+            int baseVertex = i * 4;
+            // First triangle (CCW winding)
+            indices[indexPos++] = baseVertex + 0;
+            indices[indexPos++] = baseVertex + 1;
+            indices[indexPos++] = baseVertex + 2;
+            // Second triangle (CCW winding)
+            indices[indexPos++] = baseVertex + 0;
+            indices[indexPos++] = baseVertex + 2;
+            indices[indexPos++] = baseVertex + 3;
+        }
+        return indices;
+    }
 
     private void render() {
         try {
-            spotConfig = new SlSpot();
-            windowManager = new SlWindowManager(spotConfig);
+            windowManager = new SlWindowManager(WIN_WIDTH, WIN_HEIGHT, WINDOW_TITLE);
             windowManager.initialize();
             renderLoop();
             windowManager.destroy();
         } finally {
             windowManager.terminate();
         }
-    } //render()
+    }
 
     private void renderLoop() {
         initOpenGL();
         renderObjects();
-    } //renderLoop
+    }
 
     private void initOpenGL() {
-        matrixBuffer = BufferUtils.createFloatBuffer(spotConfig.getMatrixSize());
+        matrixBuffer = BufferUtils.createFloatBuffer(16);
 
         GL.createCapabilities();
-        glEnable(GL_DEPTH_TEST);
-        glEnable(GL_CULL_FACE);
-        glViewport(spotConfig.getViewportX(), spotConfig.getViewportY(),
-                windowManager.getWindowWidth(), windowManager.getWindowHeight());
-        glClearColor(spotConfig.getClearRed(), spotConfig.getClearGreen(),
-                spotConfig.getClearBlue(), spotConfig.getClearAlpha());
+
+        // Disable depth test and culling for 2D rendering
+        glDisable(GL_DEPTH_TEST);
+        glDisable(GL_CULL_FACE);
+
+        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
         int shader_program = glCreateProgram();
 
+        // Vertex shader - simple orthographic projection
         int vs = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vs,
-                "uniform mat4 viewProjMatrix;" +
-                        "void main(void) {" +
-                        "  gl_Position = viewProjMatrix * gl_Vertex;" +
+                "#version 120\n" +
+                        "uniform mat4 viewProjMatrix;\n" +
+                        "attribute vec2 position;\n" +
+                        "void main() {\n" +
+                        "  gl_Position = viewProjMatrix * vec4(position, 0.0, 1.0);\n" +
                         "}");
         glCompileShader(vs);
+
+        // Check shader compilation
+        if (glGetShaderi(vs, GL_COMPILE_STATUS) == GL_FALSE) {
+            System.err.println("Vertex shader compilation failed:");
+            System.err.println(glGetShaderInfoLog(vs));
+        }
+
         glAttachShader(shader_program, vs);
 
+        // Fragment shader
         int fs = glCreateShader(GL_FRAGMENT_SHADER);
         glShaderSource(fs,
-                "uniform vec3 color;" +
-                        "void main(void) {" +
-                        "  gl_FragColor = vec4(color, 1.0);" +
+                "#version 120\n" +
+                        "uniform vec3 color;\n" +
+                        "void main() {\n" +
+                        "  gl_FragColor = vec4(color, 1.0);\n" +
                         "}");
         glCompileShader(fs);
+
+        // Check shader compilation
+        if (glGetShaderi(fs, GL_COMPILE_STATUS) == GL_FALSE) {
+            System.err.println("Fragment shader compilation failed:");
+            System.err.println(glGetShaderInfoLog(fs));
+        }
+
         glAttachShader(shader_program, fs);
 
         glLinkProgram(shader_program);
+
+        // Check program linking
+        if (glGetProgrami(shader_program, GL_LINK_STATUS) == GL_FALSE) {
+            System.err.println("Shader program linking failed:");
+            System.err.println(glGetProgramInfoLog(shader_program));
+        }
+
         glUseProgram(shader_program);
 
-        vpMatLocation = glGetUniformLocation(shader_program, spotConfig.getViewMatrixName());
-        renderColorLocation = glGetUniformLocation(shader_program, spotConfig.getColorName());
-    } //initOpenGL
+        vpMatLocation = glGetUniformLocation(shader_program, "viewProjMatrix");
+        renderColorLocation = glGetUniformLocation(shader_program, "color");
+
+        System.out.println("Shader program created successfully");
+        System.out.println("vpMatLocation: " + vpMatLocation);
+        System.out.println("renderColorLocation: " + renderColorLocation);
+    }
 
     private void renderObjects() {
         int vbo = glGenBuffers();
         int ibo = glGenBuffers();
-        int[] indices = spotConfig.getIndices();
 
+        float[] vertices = getVertices();
+        int[] indices = generateIndices();
+
+        System.out.println("Total vertices: " + vertices.length);
+        System.out.println("Total indices: " + indices.length);
+        System.out.println("Grid: " + GRID_ROWS + "x" + GRID_COLS + " = " + (GRID_ROWS * GRID_COLS) + " squares");
+
+        // Upload vertex data
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, BufferUtils.
+                createFloatBuffer(vertices.length).
+                put(vertices).flip(), GL_STATIC_DRAW);
+
+        // Upload index data
         glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER,BufferUtils.
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, BufferUtils.
                 createIntBuffer(indices.length).
                 put(indices).flip(), GL_STATIC_DRAW);
 
-        glEnableClientState(GL_VERTEX_ARRAY);
-        glUniform3f(renderColorLocation, spotConfig.getColorR(),
-                spotConfig.getColorG(), spotConfig.getColorB());
-        glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        // Set white color
+        glUniform3f(renderColorLocation, 1.0f, .5f, 1.0f);
 
+        int frameCount = 0;
         while (!windowManager.shouldClose()) {
             windowManager.pollEvents();
 
@@ -158,27 +206,34 @@ public class D1 {
             int fbWidth = Math.max(1, w[0]);
             int fbHeight = Math.max(1, h[0]);
 
-            // Recalculate vertices based on current framebuffer size
-            float[] vertices = getVertices(fbWidth, fbHeight);
+            glViewport(0, 0, fbWidth, fbHeight);
 
-            glBindBuffer(GL_ARRAY_BUFFER, vbo);
-            glBufferData(GL_ARRAY_BUFFER,BufferUtils.
-                    createFloatBuffer(vertices.length).
-                    put(vertices).flip(), GL_STATIC_DRAW);
-            glVertexPointer(2, GL_FLOAT, 0, 0L);
-
-            glViewport(spotConfig.getViewportX(), spotConfig.getViewportY(), fbWidth, fbHeight);
-            float aspect = (float) fbWidth / (float) fbHeight;
-            float halfWorldX = spotConfig.getHalfWorldY() * aspect;
-            viewProjMatrix.setOrtho(-halfWorldX, halfWorldX,
-                    -spotConfig.getHalfWorldY(), spotConfig.getHalfWorldY(),
-                    spotConfig.getzNear(), spotConfig.getzFar());
+            // Set up orthographic projection (0,0 at top-left, matching screen coordinates)
+            viewProjMatrix.identity();
+            viewProjMatrix.ortho(0, fbWidth, fbHeight, 0, -1, 1);
             glUniformMatrix4fv(vpMatLocation, false, viewProjMatrix.get(matrixBuffer));
 
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-            glDrawElements(GL_TRIANGLES, spotConfig.getVertexCount(), GL_UNSIGNED_INT, 0L);
+            glClear(GL_COLOR_BUFFER_BIT);
+
+            // Bind vertex buffer and set up vertex attribute
+            glBindBuffer(GL_ARRAY_BUFFER, vbo);
+            glEnableVertexAttribArray(0);
+            glVertexAttribPointer(0, 2, GL_FLOAT, false, 0, 0);
+
+            // Bind index buffer and draw
+            glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+            glDrawElements(GL_TRIANGLES, indices.length, GL_UNSIGNED_INT, 0);
+
+            glDisableVertexAttribArray(0);
 
             windowManager.swapBuffers();
+
+            if (frameCount == 0) {
+                System.out.println("First frame rendered. Window size: " + fbWidth + "x" + fbHeight);
+            }
+            frameCount++;
         }
-    } // renderObjects()
-} //Driver Class
+
+        System.out.println("Rendered " + frameCount + " frames");
+    }
+}

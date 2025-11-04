@@ -1,33 +1,32 @@
 //Zyale Brown-Sanger
+//SECTION 1
+//Zyale Brown-Sanger
 //SECTION 10
 //FALL 2025
 //LAB_3
 package pkgSlUtils;
 
-import org.lwjgl.glfw.GLFWErrorCallback;
-import org.lwjgl.glfw.GLFWFramebufferSizeCallback;
-import org.lwjgl.glfw.GLFWKeyCallback;
-import pkgDriver.SlSpot;
+import org.lwjgl.glfw.*;
 
 import java.util.Objects;
 
 import static org.lwjgl.glfw.GLFW.*;
-import static org.lwjgl.system.MemoryUtil.NULL;
+import static org.lwjgl.system.MemoryUtil.*;
 
 public class SlWindowManager {
     private long window;
     private int windowWidth;
     private int windowHeight;
-    private final SlSpot spotConfig;
+    private final String windowTitle;
 
     private GLFWErrorCallback errorCallback;
     private GLFWKeyCallback keyCallback;
     private GLFWFramebufferSizeCallback fbCallback;
 
-    public SlWindowManager(SlSpot config) {
-        this.spotConfig = config;
-        this.windowWidth = config.getInitialWidth();
-        this.windowHeight = config.getInitialHeight();
+    public SlWindowManager(int width, int height, String title) {
+        this.windowWidth = width;
+        this.windowHeight = height;
+        this.windowTitle = title;
     }
 
     public void initialize() {
@@ -40,9 +39,9 @@ public class SlWindowManager {
         glfwDefaultWindowHints();
         glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
-        glfwWindowHint(GLFW_SAMPLES, spotConfig.getSamples());
+        glfwWindowHint(GLFW_SAMPLES, 4); // MSAA
 
-        window = glfwCreateWindow(windowWidth, windowHeight, spotConfig.getWindowTitle(), NULL, NULL);
+        window = glfwCreateWindow(windowWidth, windowHeight, windowTitle, NULL, NULL);
 
         if (window == NULL) {
             throw new RuntimeException("Failed to create the GLFW window");
@@ -51,11 +50,11 @@ public class SlWindowManager {
         setupCallbacks();
 
         glfwGetVideoMode(glfwGetPrimaryMonitor());
-        glfwSetWindowPos(window, spotConfig.getWinPosX(), spotConfig.getWinPosY());
+        glfwSetWindowPos(window, 100, 100);
         glfwMakeContextCurrent(window);
-        glfwSwapInterval(spotConfig.getVsyncInterval());
+        glfwSwapInterval(1); // VSync
         glfwShowWindow(window);
-    } //intialize
+    }
 
     private void setupCallbacks() {
         glfwSetKeyCallback(window, keyCallback = new GLFWKeyCallback() {
@@ -74,44 +73,42 @@ public class SlWindowManager {
                 }
             }
         });
-    } //setupCallbacks
+    }
 
     public boolean shouldClose() {
         return glfwWindowShouldClose(window);
-    } //shouldClose()
+    }
 
     public void pollEvents() {
         glfwPollEvents();
-    } //pollEvents()
+    }
 
     public void swapBuffers() {
         glfwSwapBuffers(window);
-    } //swapBuffers()
+    }
 
     public void getFramebufferSize(int[] width, int[] height) {
         glfwGetFramebufferSize(window, width, height);
-    } //getFrameBufferSize()
+    }
 
     public void destroy() {
         glfwDestroyWindow(window);
         keyCallback.free();
         fbCallback.free();
-    } //destroy()
+    }
 
     public void terminate() {
         glfwTerminate();
         if (errorCallback != null) {
             Objects.requireNonNull(glfwSetErrorCallback(null)).free();
         }
-    } //terminate()
-
+    }
 
     public int getWindowWidth() {
         return windowWidth;
-    } //getWindowWidth()
+    }
 
     public int getWindowHeight() {
         return windowHeight;
-    }//getWindowHeight()
-
-} //SlWindowManager class
+    }
+}

@@ -1,4 +1,4 @@
-:package pkgSlRenderEngine;
+package pkgSlRenderEngine;
 
 public class SlSpot {
 
