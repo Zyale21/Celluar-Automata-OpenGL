@@ -1,5 +1,4 @@
 package pkgDriver;
-import org.lwjgl.Version;
 public class SlSpot {
     public static int WIN_WIDTH = 1600, WIN_HEIGHT = 1600;
     public static String WINDOW_TITLE = "CSC 133";

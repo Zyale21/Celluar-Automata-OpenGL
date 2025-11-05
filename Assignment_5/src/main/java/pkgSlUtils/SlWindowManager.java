@@ -1,6 +1,4 @@
 //Zyale Brown-Sanger
-//SECTION 1
-//Zyale Brown-Sanger
 //SECTION 10
 //FALL 2025
 //LAB_3
