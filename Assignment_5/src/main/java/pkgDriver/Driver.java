@@ -8,6 +8,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.*;
 import pkgSlUtils.SlWindowManager;
+import pkgDriver.SlSpot;
 
 import java.nio.FloatBuffer;
 
@@ -22,13 +23,12 @@ public class Driver {
     private SlWindowManager windowManager;
     private int vpMatLocation;
     private int renderColorLocation;
-
     // Grid configuration
     private static final int GRID_ROWS = 11;
     private static final int GRID_COLS = 7;
-    private static final float SQUARE_SIZE = 50.0f;
-    private static final float GRID_PADDING = 10.0f;
-    private static final float GRID_OFFSET = 50.0f;
+    private static final float SQUARE_SIZE = TILE_LENGTH;
+    private static final float GRID_PADDING = TILE_PADDING;
+    private static final float GRID_OFFSET = TILE_OFFSET;
 
     public static void main(String[] myArgs) {
         new Driver().render();

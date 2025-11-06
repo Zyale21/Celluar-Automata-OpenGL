@@ -4,7 +4,7 @@ public class SlSpot {
     public static String WINDOW_TITLE = "CSC 133";
     public static final int TILE_LENGTH = 50;
     public static final int TILE_OFFSET = 10;
-    public static final int TILE_PADDING = 5;
+    public static final int TILE_PADDING = 50;
     public static final float FRUSTUM_LEFT = 0.0f, FRUSTUM_RIGHT =
             (float) WIN_WIDTH,
             FRUSTUM_BOTTOM = 0.0f, FRUSTUM_TOP = (float) WIN_HEIGHT,
