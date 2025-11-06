@@ -1,11 +1,41 @@
 // Conway's Game of Life state container built on top of SlPingPongArray
 package pkgSlUtils;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Arrays;
+
 public class SlGoLArray {
-    private final SlPingPongArray pingPong;
+    private SlPingPongArray pingPong;
 
     public SlGoLArray(int rows, int cols) {
         this.pingPong = new SlPingPongArray(rows, cols);
+    }
+
+    /**
+     * Read dimensions from file and reallocate array if needed.
+     * This allows the array to resize to match the input file dimensions.
+     */
+    public static int[] readFileDimensions(String fileName) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(fileName))) {
+            // Skip first line (DEFAULT_VALUE)
+            reader.readLine();
+
+            // Read dimensions line
+            String dimLine = reader.readLine();
+            if (dimLine != null) {
+                int[] rowCol = Arrays.stream(dimLine.trim().split("\\s+"))
+                        .mapToInt(Integer::parseInt)
+                        .toArray();
+                if (rowCol.length >= 2) {
+                    return new int[] { rowCol[0], rowCol[1] };
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return null; // Failed to read dimensions
     }
 
     /**
@@ -47,6 +77,19 @@ public class SlGoLArray {
     }
 
     public void loadFile(String fileName) {
+        // Read file dimensions first
+        int[] dims = readFileDimensions(fileName);
+        if (dims != null) {
+            int fileRows = dims[0];
+            int fileCols = dims[1];
+
+            // Reallocate if dimensions don't match (generic PPA behavior)
+            if (pingPong == null || pingPong.NUM_ROWS != fileRows || pingPong.NUM_COLS != fileCols) {
+                pingPong = new SlPingPongArray(fileRows, fileCols);
+            }
+        }
+
+        // Now load the file data
         pingPong.loadFile(fileName);
     }
 }
