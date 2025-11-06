@@ -18,8 +18,8 @@ public class SlPingPongArray {
     public SlIntArray cellArrayA;
     public SlIntArray cellArrayB;
 
-    public SlIntArray liveCellArray;   // points to A or B
-    public SlIntArray nextCellArray;   // points to the other one
+    public SlIntArray liveCellArray; // points to A or B
+    public SlIntArray nextCellArray; // points to the other one
 
     private final SlRandomArray rand;
 
@@ -61,11 +61,22 @@ public class SlPingPongArray {
         cellArrayB.fill(v);
     }
 
-    public int[][] getLiveCellArray() { return liveCellArray.arrayData; }
+    public int[][] getLiveCellArray() {
+        return liveCellArray.arrayData;
+    }
 
-    public void setCell(int row, int col, int value) { if (nextCellArray.inBounds(row,col)) nextCellArray.arrayData[row][col] = value; }
-    public void setCellAlive(int row , int col) { setCell(row, col, ALIVE); }
-    public void setCellDead(int row, int col) { setCell(row, col, DEAD); }
+    public void setCell(int row, int col, int value) {
+        if (nextCellArray.inBounds(row, col))
+            nextCellArray.arrayData[row][col] = value;
+    }
+
+    public void setCellAlive(int row, int col) {
+        setCell(row, col, ALIVE);
+    }
+
+    public void setCellDead(int row, int col) {
+        setCell(row, col, DEAD);
+    }
 
     /** Count of ALIVE neighbors in the 8-neighborhood. */
     public int getNNSum(int row, int col) {
@@ -102,16 +113,24 @@ public class SlPingPongArray {
     }
 
     // ---- I/O ----
-    public void printArray() { liveCellArray.printArray(null); }
+    public void printArray() {
+        liveCellArray.printArray(null);
+    }
 
-    public void printArray(String label) { liveCellArray.printArray(label); }
+    public void printArray(String label) {
+        liveCellArray.printArray(label);
+    }
 
-    public void printArrayToFile(String path) { liveCellArray.saveToFile(path, 1); }
+    public void printArrayToFile(String path) {
+        liveCellArray.saveToFile(path, 1);
+    }
 
-    public void save(String path) { printArrayToFile(path); }
+    public void save(String path) {
+        printArrayToFile(path);
+    }
 
     public void loadFile(String fileName) {
-        int[][] arr = liveCellArray.loadFile(fileName);
+        liveCellArray.loadFile(fileName);
         // keep NEXT aligned with DEFAULT_VALUE so future steps can write into it
         nextCellArray.fill(DEFAULT_VALUE);
     }

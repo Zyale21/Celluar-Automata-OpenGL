@@ -69,66 +69,84 @@ public class SlIntArray {
 
     /**
      * Load from text format:
-     * line1: <border>
+     * line1: <border> (DEFAULT_VALUE)
      * line2: <rows> <cols>
      * subsequent lines:
-     * <row> <v0> <v1> ... <v{cols-1}> // full row
-     * or <row> <colStart> <v0> <v1> ... // segment
+     * <row> <colOffset> <v0> <v1> <v2> ... // row number, starting column offset,
+     * then values
      * Returns the backing matrix after load.
      */
     public int[][] loadFile(String fileName) {
-        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            String line;
-            // border
-            int border = 0;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (!line.isEmpty()) {
-                    border = Integer.parseInt(line.split("\\s+")[0]);
-                    break;
+        try (BufferedReader myReader = new BufferedReader(new FileReader(fileName))) {
+            String inputLine;
+
+            // Read DEFAULT_VALUE (border)
+            int DEFAULT_VALUE = Integer.parseInt(myReader.readLine().trim());
+            int MIN_VALUE = DEFAULT_VALUE;
+            int MAX_VALUE = DEFAULT_VALUE;
+
+            // Read dimensions
+            inputLine = myReader.readLine();
+            int[] rowCol = Arrays.stream(inputLine.split("\\s+"))
+                    .mapToInt(Integer::parseInt)
+                    .toArray();
+            final int NUM_ROWS = rowCol[0];
+            final int NUM_COLS = rowCol[1];
+
+            // Resize array if needed (though in our case, arrayData is already initialized)
+            // This check is kept for compatibility with the provided format
+            if ((NUM_ROWS > arrayData.length) || (NUM_COLS > arrayData[0].length)) {
+                try {
+                    arrayData = new int[NUM_ROWS][NUM_COLS];
+                } catch (OutOfMemoryError e) {
+                    arrayData = null;
                 }
             }
-            // dims
-            int rows = 0, cols = 0;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (!line.isEmpty()) {
-                    String[] p = line.split("\\s+");
-                    rows = Integer.parseInt(p[0]);
-                    cols = Integer.parseInt(p[1]);
-                    break;
+
+            // Fill up with default values first: what is not overwritten will be default
+            // values
+            for (int row = 0; row < arrayData.length; ++row) {
+                for (int col = 0; col < arrayData[0].length; ++col) {
+                    arrayData[row][col] = DEFAULT_VALUE;
                 }
             }
-            if (rows != NUM_ROWS || cols != NUM_COLS)
-                throw new IllegalArgumentException("Dimension mismatch");
 
-            // prefill
-            fill(border);
+            // Process data lines
+            if (arrayData != null) {
+                final int ROWNUM_INDEX = 0, COLOFFSET_INDEX = 1;
+                int curRow = 0, colOffset = 0;
 
-            // payload
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty())
-                    continue;
-                String[] t = line.split("\\s+");
-                int row = Integer.parseInt(t[0]);
-                if (!inBounds(row, 0))
-                    continue;
+                while ((inputLine = myReader.readLine()) != null) {
+                    inputLine = inputLine.trim();
+                    if (inputLine.isEmpty())
+                        continue;
 
-                // Segment format: row colStart val1 val2 ...
-                // Always treat as segment (row + colStart + values)
-                if (t.length > 1) {
-                    int colStart = Integer.parseInt(t[1]);
-                    for (int i = 2; i < t.length; i++) {
-                        int c = colStart + (i - 2);
-                        if (inBounds(row, c))
-                            arrayData[row][c] = Integer.parseInt(t[i]);
+                    // Process each inputLine here
+                    int[] readRow = Arrays.stream(inputLine.split("\\s+"))
+                            .mapToInt(Integer::parseInt)
+                            .toArray();
+
+                    curRow = readRow[ROWNUM_INDEX];
+                    colOffset = readRow[COLOFFSET_INDEX];
+
+                    int readColOffset = 2; // we start reading data from this column
+                    int curWriteCol = colOffset;
+
+                    while (curWriteCol < NUM_COLS && readColOffset < readRow.length) {
+                        if (inBounds(curRow, curWriteCol)) {
+                            arrayData[curRow][curWriteCol++] = readRow[readColOffset++];
+                        } else {
+                            break;
+                        }
                     }
                 }
             }
+
             return arrayData;
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            arrayData = null;
+            return arrayData;
         }
     }
 

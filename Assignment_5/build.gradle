@@ -23,8 +23,8 @@ def lwjglNatives = {
 
 def vmOptions = [
         '--add-opens', 'java.base/java.lang=ALL-UNNAMED',
-        '--enable-native-access=ALL-UNNAMED',
-        '--sun-misc-unsafe-memory-access=allow'
+        '--enable-native-access=ALL-UNNAMED'
+        // '--sun-misc-unsafe-memory-access=allow' // Java 21+ only, removed for Java 19 compatibility
 ]
 
 repositories {

@@ -1,6 +1,5 @@
 package pkgSlRenderEngine;
 
-
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -13,12 +12,13 @@ public class SlCamera {
     public Vector3f defaultUpVector;
 
     // Inside getViewMatrix() or elsewhere, don't update the above: will be needed
-    // if we reset the camera to starting position. Instead mutate the following where needed:
+    // if we reset the camera to starting position. Instead mutate the following
+    // where needed:
     public Vector3f curLookAt;
     public Vector3f curLookFrom;
     public Vector3f curUpVector;
 
-    private float[]  frustum;
+    private float[] frustum;
 
     private void init_camera() {
         defaultLookFrom = new Vector3f(0.0f, 0.0f, 00.0f);
@@ -26,7 +26,7 @@ public class SlCamera {
         defaultUpVector = new Vector3f(0.0f, 1.0f, 0.0f);
 
         curLookFrom = new Vector3f(defaultLookFrom);
-        curLookAt   = new Vector3f(defaultLookAt);
+        curLookAt = new Vector3f(defaultLookAt);
         curUpVector = new Vector3f(defaultUpVector);
     }
 
@@ -36,7 +36,7 @@ public class SlCamera {
         defaultUpVector.set(view_up);
 
         curLookFrom = new Vector3f(defaultLookFrom);
-        curLookAt   = new Vector3f(defaultLookAt);
+        curLookAt = new Vector3f(defaultLookAt);
         curUpVector = new Vector3f(defaultUpVector);
     }
 
@@ -55,7 +55,7 @@ public class SlCamera {
     public void setOrthoProjection() {
         projectionMatrix.identity();
         projectionMatrix.ortho(frustum[0], frustum[1], frustum[2],
-                                frustum[3], frustum[4], frustum[5]);
+                frustum[3], frustum[4], frustum[5]);
     }
 
     // Careful: this is camera movement to imitate an object moving right. So
@@ -63,7 +63,7 @@ public class SlCamera {
     public void relativeMoveCamera(float deltaX, float deltaY) {
         curLookFrom.x -= deltaX;
         curLookFrom.y -= deltaY;
-    }  // public void relativeMoveCamera(...)
+    } // public void relativeMoveCamera(...)
 
     public void moveCameraWithinWindow(float deltaX, float deltaY) {
         relativeMoveCamera(deltaX, deltaY);
@@ -71,6 +71,7 @@ public class SlCamera {
             restoreCamera();
         }
     }
+
     void restoreCamera() {
         init_camera();
         curLookFrom.set(defaultLookFrom);

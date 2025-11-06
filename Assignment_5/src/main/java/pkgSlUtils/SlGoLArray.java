@@ -45,4 +45,8 @@ public class SlGoLArray {
     public void randomizeExisting() {
         pingPong.randomizeExisting();
     }
+
+    public void loadFile(String fileName) {
+        pingPong.loadFile(fileName);
+    }
 }

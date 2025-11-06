@@ -27,9 +27,9 @@ public class SlShaderObject {
             e.printStackTrace();
             assert false : "Error opening shader files: " + vs_filename + ", " + fs_filename;
         }
-    }  // SlShaderObject(String vs_filename, String fs_filename)
+    } // SlShaderObject(String vs_filename, String fs_filename)
 
-    public  int compile_shader() {
+    public int compile_shader() {
         csProgram = glCreateProgram();
         int VSID = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(VSID, vsSource);
@@ -45,34 +45,34 @@ public class SlShaderObject {
         glLinkProgram(csProgram);
 
         return csProgram;
-    }  // public boolean compile_shaders()
+    } // public boolean compile_shaders()
 
     public void set_shader_program() {
         glUseProgram(csProgram);
-    }  // public void set_shader_program()
+    } // public void set_shader_program()
 
     public static void detach_shader() {
         glUseProgram(0);
-    }  // public static void detach_shader()
+    } // public static void detach_shader()
 
     public void loadTexture(String texName, int texSlot) {
         int texLocation = glGetUniformLocation(csProgram, texName);
         set_shader_program();
         glUniform1i(texLocation, texSlot);
-    }  // public void loadTexture(String texName, int texSlot)
+    } // public void loadTexture(String texName, int texSlot)
 
     public void loadMatrix4f(String strMatrixName, Matrix4f my_mat4) {
         int var_location = glGetUniformLocation(csProgram, strMatrixName);
         FloatBuffer matrixBuffer = BufferUtils.createFloatBuffer(OGL_MATRIX_SIZE);
         my_mat4.get(matrixBuffer);
         glUniformMatrix4fv(var_location, false, matrixBuffer);
-    }  // private static void loadMatrix4f(String strMatrixName, Matrix4f my_mat4)
+    } // private static void loadMatrix4f(String strMatrixName, Matrix4f my_mat4)
 
     public void loadVector4f(String strVec4Name, Vector4f my_vec4) {
         int var_location = glGetUniformLocation(csProgram, strVec4Name);
         FloatBuffer vec4Buffer = BufferUtils.createFloatBuffer(OGL_VEC4_SIZE);
         my_vec4.get(vec4Buffer);
         glUniform4fv(var_location, vec4Buffer);
-    }  //  public void loadVec4f(...)
+    } // public void loadVec4f(...)
 
 }

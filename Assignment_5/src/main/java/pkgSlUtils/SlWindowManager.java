@@ -10,6 +10,7 @@ import java.util.Objects;
 
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.system.MemoryUtil.*;
+import static pkgDriver.SlSpot.WINDOW_TITLE;
 
 public class SlWindowManager {
     private long window;
@@ -25,6 +26,11 @@ public class SlWindowManager {
         this.windowWidth = width;
         this.windowHeight = height;
         this.windowTitle = title;
+    }
+
+    // Convenience factory to match Driver usage: SlWindowManager.get(w, h)
+    public static SlWindowManager get(int width, int height) {
+        return new SlWindowManager(width, height, WINDOW_TITLE);
     }
 
     public void initialize() {
@@ -89,7 +95,7 @@ public class SlWindowManager {
         glfwGetFramebufferSize(window, width, height);
     }
 
-    public void destroy() {
+    public void destroyGlfwWindow() {
         glfwDestroyWindow(window);
         keyCallback.free();
         fbCallback.free();

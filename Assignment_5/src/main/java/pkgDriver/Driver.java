@@ -1,34 +1,26 @@
-//Zyale Brown-Sanger
-//SECTION 10
-//FALL 2025
-//LAB_3
 package pkgDriver;
 
-import pkgSlRenderEngine.SlCARender;
+import org.joml.Vector3f;
+import pkgSlRenderEngine.SlCamera;
 import pkgSlUtils.SlWindowManager;
+import pkgSlRenderEngine.SlRenderer;
+import pkgSlRenderEngine.SlCARenderer;
 
 import static pkgDriver.SlSpot.*;
 
 public class Driver {
-    public static void main(String[] myArgs) {
-        new Driver().run();
-    }
+    public static void main(String[] args) {
+        SlWindowManager my_win = SlWindowManager.get(WIN_WIDTH, WIN_HEIGHT);
+        int NUM_ROWS = 19, NUM_COLS = 22;
 
-    private void run() {
-        SlWindowManager windowManager = null;
-        try {
-            windowManager = new SlWindowManager(WIN_WIDTH, WIN_HEIGHT, WINDOW_TITLE);
-            windowManager.initialize();
+        float[] camParams = { FRUSTUM_LEFT, FRUSTUM_RIGHT, FRUSTUM_BOTTOM, FRUSTUM_TOP, Z_NEAR, Z_FAR };
+        final Vector3f myCameraLocation = new Vector3f(0, 0, 0.0f);
+        SlCamera myCamera = new SlCamera(camParams, myCameraLocation);
+        SlRenderer currentScene = new SlCARenderer(my_win, myCamera, args[0]);
 
-            // Keep Driver slim: delegate all GL work to the renderer
-            SlCARender renderer = new SlCARender(windowManager, 11, 7);
-            renderer.renderScene();
-
-            windowManager.destroy();
-        } finally {
-            if (windowManager != null) {
-                windowManager.terminate();
-            }
-        }
-    }
-}
+        currentScene.initOpenGL();
+        currentScene.initRendering(NUM_ROWS, NUM_COLS);
+        currentScene.renderScene();
+        my_win.destroyGlfwWindow();
+    } // public static void main(String[] args)
+} // public class Driver

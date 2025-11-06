@@ -27,58 +27,145 @@ public class ULTDriver {
             int passed = 0;
             int failed = 0;
 
-            if(SlPingPongArrayTest.ULT_200()) passed++; else failed++;
-            if(SlPingPongArrayTest.ULT_220()) passed++; else failed++;
-            if(SlPingPongArrayTest.ULT_240()) passed++; else failed++;
+            if (SlPingPongArrayTest.ULT_200())
+                passed++;
+            else
+                failed++;
+            if (SlPingPongArrayTest.ULT_220())
+                passed++;
+            else
+                failed++;
+            if (SlPingPongArrayTest.ULT_240())
+                passed++;
+            else
+                failed++;
 
-            //Tests wanted for passing the assignment
-            if(SlPingPongArrayTest.ULT_200()) passed++; else failed++;
-            if(SlPingPongArrayTest.ULT_220()) passed++; else failed++;
-            if(SlPingPongArrayTest.ULT_240()) passed++; else failed++;
+            // Tests wanted for passing the assignment
+            if (SlPingPongArrayTest.ULT_200())
+                passed++;
+            else
+                failed++;
+            if (SlPingPongArrayTest.ULT_220())
+                passed++;
+            else
+                failed++;
+            if (SlPingPongArrayTest.ULT_240())
+                passed++;
+            else
+                failed++;
 
             // Run all SlIntArray tests
             System.out.println("--- SlIntArray Tests ---");
-            if (ULT_100()) passed++; else failed++;
-            if (ULT_101()) passed++; else failed++;
-            if (ULT_102()) passed++; else failed++;
-            if (ULT_103()) passed++; else failed++;
+            if (ULT_100())
+                passed++;
+            else
+                failed++;
+            if (ULT_101())
+                passed++;
+            else
+                failed++;
+            if (ULT_102())
+                passed++;
+            else
+                failed++;
+            if (ULT_103())
+                passed++;
+            else
+                failed++;
 
             // Run neighbor tests
             System.out.println("\n--- Neighbor Tests ---");
-            if (ULT_110()) passed++; else failed++;
-            if (ULT_111()) passed++; else failed++;
-            if (ULT_112()) passed++; else failed++;
-            if (ULT_113()) passed++; else failed++;
-            if (ULT_114()) passed++; else failed++;
+            if (ULT_110())
+                passed++;
+            else
+                failed++;
+            if (ULT_111())
+                passed++;
+            else
+                failed++;
+            if (ULT_112())
+                passed++;
+            else
+                failed++;
+            if (ULT_113())
+                passed++;
+            else
+                failed++;
+            if (ULT_114())
+                passed++;
+            else
+                failed++;
 
             // Run SlPingPongArray tests
             System.out.println("\n--- SlPingPongArray Tests ---");
-            if (ULT_120()) passed++; else failed++;
-            if (ULT_121()) passed++; else failed++;
-            if (ULT_122()) passed++; else failed++;
-            if (ULT_123()) passed++; else failed++;
+            if (ULT_120())
+                passed++;
+            else
+                failed++;
+            if (ULT_121())
+                passed++;
+            else
+                failed++;
+            if (ULT_122())
+                passed++;
+            else
+                failed++;
+            if (ULT_123())
+                passed++;
+            else
+                failed++;
 
             // Run neighbor sum tests
             System.out.println("\n--- Neighbor Sum Tests ---");
-            if (ULT_130()) passed++; else failed++;
-            if (ULT_131()) passed++; else failed++;
-            if (ULT_132()) passed++; else failed++;
-            if (ULT_133()) passed++; else failed++;
+            if (ULT_130())
+                passed++;
+            else
+                failed++;
+            if (ULT_131())
+                passed++;
+            else
+                failed++;
+            if (ULT_132())
+                passed++;
+            else
+                failed++;
+            if (ULT_133())
+                passed++;
+            else
+                failed++;
 
             // Run random array tests
             System.out.println("\n--- SlRandomArray Tests ---");
-            if (ULT_140()) passed++; else failed++;
-            if (ULT_141()) passed++; else failed++;
-            if (ULT_142()) passed++; else failed++;
+            if (ULT_140())
+                passed++;
+            else
+                failed++;
+            if (ULT_141())
+                passed++;
+            else
+                failed++;
+            if (ULT_142())
+                passed++;
+            else
+                failed++;
 
             // Run SIRCPair test
             System.out.println("\n--- SIRCPair Tests ---");
-            if (ULT_150()) passed++; else failed++;
+            if (ULT_150())
+                passed++;
+            else
+                failed++;
 
             // Run integration tests
             System.out.println("\n--- Integration Tests ---");
-            if (ULT_160()) passed++; else failed++;
-            if (ULT_161()) passed++; else failed++;
+            if (ULT_160())
+                passed++;
+            else
+                failed++;
+            if (ULT_161())
+                passed++;
+            else
+                failed++;
 
             // Print summary
             System.out.println("\n=== Test Summary ===");
@@ -174,16 +261,24 @@ public class ULTDriver {
         SlIntArray arr = new SlIntArray(10, 10);
 
         // Valid bounds
-        if (!arr.inBounds(0, 0)) retVal = false;
-        if (!arr.inBounds(9, 9)) retVal = false;
-        if (!arr.inBounds(5, 5)) retVal = false;
+        if (!arr.inBounds(0, 0))
+            retVal = false;
+        if (!arr.inBounds(9, 9))
+            retVal = false;
+        if (!arr.inBounds(5, 5))
+            retVal = false;
 
         // Invalid bounds
-        if (arr.inBounds(-1, 0)) retVal = false;
-        if (arr.inBounds(0, -1)) retVal = false;
-        if (arr.inBounds(10, 0)) retVal = false;
-        if (arr.inBounds(0, 10)) retVal = false;
-        if (arr.inBounds(10, 10)) retVal = false;
+        if (arr.inBounds(-1, 0))
+            retVal = false;
+        if (arr.inBounds(0, -1))
+            retVal = false;
+        if (arr.inBounds(10, 0))
+            retVal = false;
+        if (arr.inBounds(0, 10))
+            retVal = false;
+        if (arr.inBounds(10, 10))
+            retVal = false;
 
         return returnTestResult("ULT_102", retVal);
     }
@@ -447,7 +542,7 @@ public class ULTDriver {
         boolean retVal = true;
         SlRandomArray random = new SlRandomArray(12345);
 
-        int[] arr = {0, 1, 2, 3, 4};
+        int[] arr = { 0, 1, 2, 3, 4 };
         int[] original = arr.clone();
 
         random.randomizeIntegerArray(arr);
