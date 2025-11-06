@@ -19,9 +19,13 @@ public class SlIntArray {
 
     // ---- utility ----
     public void fill(int value) {
-        for (int row = 0; row < NUM_ROWS; row++) Arrays.fill(arrayData[row], value);
+        for (int row = 0; row < NUM_ROWS; row++)
+            Arrays.fill(arrayData[row], value);
     }
-    public boolean inBounds(int row, int col) { return row >= 0 && row < NUM_ROWS && col >= 0 && col < NUM_COLS; }
+
+    public boolean inBounds(int row, int col) {
+        return row >= 0 && row < NUM_ROWS && col >= 0 && col < NUM_COLS;
+    }
 
     // ---- I/O ----
     /**
@@ -31,17 +35,20 @@ public class SlIntArray {
         try (PrintWriter pw = new PrintWriter(new FileWriter(path))) {
             for (int row = 0; row < NUM_ROWS; row++) {
                 pw.printf("%3d|-->", row);
-                for (int col = 0; col < NUM_COLS; col++) pw.printf(" %4d", arrayData[row][col]);
+                for (int col = 0; col < NUM_COLS; col++)
+                    pw.printf(" %4d", arrayData[row][col]);
                 pw.println();
             }
-        } catch (IOException _) {
+        } catch (IOException exception) {
+            exception.printStackTrace();
         }
     }
 
     /** Deep copy of the underlying matrix. */
     public int[][] getClone() {
         int[][] out = new int[NUM_ROWS][NUM_COLS];
-        for (int row = 0; row < NUM_ROWS; row++) out[row] = Arrays.copyOf(arrayData[row], NUM_COLS);
+        for (int row = 0; row < NUM_ROWS; row++)
+            out[row] = Arrays.copyOf(arrayData[row], NUM_COLS);
         return out;
     }
 
@@ -62,11 +69,11 @@ public class SlIntArray {
 
     /**
      * Load from text format:
-     *   line1: <border>
-     *   line2: <rows> <cols>
-     *   subsequent lines:
-     *     <row> <v0> <v1> ... <v{cols-1}>   // full row
-     *   or <row> <colStart> <v0> <v1> ...   // segment
+     * line1: <border>
+     * line2: <rows> <cols>
+     * subsequent lines:
+     * <row> <v0> <v1> ... <v{cols-1}> // full row
+     * or <row> <colStart> <v0> <v1> ... // segment
      * Returns the backing matrix after load.
      */
     public int[][] loadFile(String fileName) {
@@ -76,7 +83,10 @@ public class SlIntArray {
             int border = 0;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (!line.isEmpty()) { border = Integer.parseInt(line.split("\\s+")[0]); break; }
+                if (!line.isEmpty()) {
+                    border = Integer.parseInt(line.split("\\s+")[0]);
+                    break;
+                }
             }
             // dims
             int rows = 0, cols = 0;
@@ -98,10 +108,12 @@ public class SlIntArray {
             // payload
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (line.isEmpty()) continue;
+                if (line.isEmpty())
+                    continue;
                 String[] t = line.split("\\s+");
                 int row = Integer.parseInt(t[0]);
-                if (!inBounds(row, 0)) continue;
+                if (!inBounds(row, 0))
+                    continue;
 
                 // Segment format: row colStart val1 val2 ...
                 // Always treat as segment (row + colStart + values)
@@ -109,7 +121,8 @@ public class SlIntArray {
                     int colStart = Integer.parseInt(t[1]);
                     for (int i = 2; i < t.length; i++) {
                         int c = colStart + (i - 2);
-                        if (inBounds(row, c)) arrayData[row][c] = Integer.parseInt(t[i]);
+                        if (inBounds(row, c))
+                            arrayData[row][c] = Integer.parseInt(t[i]);
                     }
                 }
             }
@@ -129,7 +142,9 @@ public class SlIntArray {
         return list.toArray(new SlRCPair[0]);
     }
 
-    /** "Next-nearest" here: all cells with Chebyshev distance == 2 within bounds. */
+    /**
+     * "Next-nearest" here: all cells with Chebyshev distance == 2 within bounds.
+     */
     public SlRCPair[] getNextNearestNeighborArray(int row, int col) {
         java.util.ArrayList<SlRCPair> list = new java.util.ArrayList<>();
         for (int dr = -2; dr <= 2; dr++) {
@@ -142,11 +157,12 @@ public class SlIntArray {
     }
 
     public void printArray(String label) {
-        if (label != null && !label.isEmpty()) System.out.println(label);
+        if (label != null && !label.isEmpty())
+            System.out.println(label);
         for (int row = 0; row < NUM_ROWS; row++) {
-            System.out.printf("%3d|-->", row);        // row header like "  0|-->"
+            System.out.printf("%3d|-->", row); // row header like " 0|-->"
             for (int col = 0; col < NUM_COLS; col++) {
-                System.out.printf(" %4d", arrayData[row][col]);  // fixed width cells
+                System.out.printf(" %4d", arrayData[row][col]); // fixed width cells
             }
             System.out.println();
         }
