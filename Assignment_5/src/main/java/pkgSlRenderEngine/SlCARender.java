@@ -24,6 +24,8 @@ public class SlCARender extends SlRender {
         super(windowManager);
         this.gridRows = rows;
         this.gridCols = cols;
+        setRowsCols(rows, cols);
+        setUpdateVertexArrayStatus(true);
     }
 
     @Override
@@ -49,7 +51,7 @@ public class SlCARender extends SlRender {
     }
 
     @Override
-    protected void onFrame(int fbWidth, int fbHeight) {
+    protected void renderVertexBuffer(int fbWidth, int fbHeight) {
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         glEnableVertexAttribArray(0);
         glVertexAttribPointer(0, 2, GL_FLOAT, false, 0, 0);

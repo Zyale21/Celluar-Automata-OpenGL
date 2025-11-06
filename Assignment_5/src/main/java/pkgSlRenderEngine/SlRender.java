@@ -18,12 +18,17 @@ public abstract class SlRender {
     protected int vpMatLocation;
     protected int renderColorLocation;
     protected int shaderProgramId;
+    // Optional CA-style controls
+    protected int tileRows;
+    protected int tileCols;
+    protected boolean updateVertexArray = false;
+    protected int sleepIntervalMs = 0;
 
     protected SlRender(SlWindowManager windowManager) {
         this.windowManager = windowManager;
     }
 
-    public final void renderScene() {
+    public void renderScene() {
         initOpenGL();
         onInit();
         while (!windowManager.shouldClose()) {
@@ -41,7 +46,25 @@ public abstract class SlRender {
 
             glClear(GL_COLOR_BUFFER_BIT);
 
-            onFrame(fbWidth, fbHeight);
+            // CA-style update flow; subclasses can override the hooks below
+            if (updateVertexArray) {
+                initRendering(tileRows, tileCols);
+                flipVertexArray();
+                flipIndexArray();
+                updateVertexArray = false;
+            }
+
+            flipVertexArray();
+            flipIndexArray();
+            renderVertexBuffer(fbWidth, fbHeight);
+
+            if (sleepIntervalMs != 0) {
+                try {
+                    Thread.sleep(sleepIntervalMs);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+            }
 
             windowManager.swapBuffers();
         }
@@ -89,10 +112,21 @@ public abstract class SlRender {
     // Hook for subclasses to create buffers/resources
     protected abstract void onInit();
 
-    // Hook for subclasses to draw per frame
-    protected abstract void onFrame(int fbWidth, int fbHeight);
+    // Hook for subclasses to draw per frame (fallback if they don't override renderVertexBuffer)
+    protected void onFrame(int fbWidth, int fbHeight) { }
+
+    // Hooks mirroring the screenshot flow; default to delegating to onFrame/no-ops
+    protected void initRendering(int rows, int cols) { }
+    protected void flipVertexArray() { }
+    protected void flipIndexArray() { }
+    protected void renderVertexBuffer(int fbWidth, int fbHeight) { onFrame(fbWidth, fbHeight); }
 
     public int getColorUniformLocation() {
         return renderColorLocation;
     }
+
+    // Utility setters for subclasses/clients
+    public void setRowsCols(int rows, int cols) { this.tileRows = rows; this.tileCols = cols; }
+    public void setUpdateVertexArrayStatus(boolean value) { this.updateVertexArray = value; }
+    public void setSleepIntervalMs(int ms) { this.sleepIntervalMs = ms; }
 }
