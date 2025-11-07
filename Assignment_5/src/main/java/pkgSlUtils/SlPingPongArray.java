@@ -66,8 +66,12 @@ public class SlPingPongArray {
     }
 
     public void setCell(int row, int col, int value) {
-        if (nextCellArray.inBounds(row, col))
+        if (liveCellArray != null && liveCellArray.inBounds(row, col)) {
+            liveCellArray.arrayData[row][col] = value;
+        }
+        if (nextCellArray != null && nextCellArray.inBounds(row, col)) {
             nextCellArray.arrayData[row][col] = value;
+        }
     }
 
     public void setCellAlive(int row, int col) {

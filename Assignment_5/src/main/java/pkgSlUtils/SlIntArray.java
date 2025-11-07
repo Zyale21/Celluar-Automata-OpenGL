@@ -145,8 +145,7 @@ public class SlIntArray {
             return arrayData;
         } catch (IOException e) {
             e.printStackTrace();
-            arrayData = null;
-            return arrayData;
+            return null;
         }
     }
 
