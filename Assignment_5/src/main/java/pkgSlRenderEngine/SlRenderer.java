@@ -292,14 +292,14 @@ public abstract class SlRenderer {
     public void fillIndicesArray(int row, int col, int startIdx, int baseVertex) {
         // Two triangles per quad
         // Triangle 1: 0, 1, 2
-        vertexIndicesArray[startIdx++] = baseVertex + 0;
+        vertexIndicesArray[startIdx++] = baseVertex;
         vertexIndicesArray[startIdx++] = baseVertex + 1;
         vertexIndicesArray[startIdx++] = baseVertex + 2;
 
         // Triangle 2: 2, 3, 0
         vertexIndicesArray[startIdx++] = baseVertex + 2;
         vertexIndicesArray[startIdx++] = baseVertex + 3;
-        vertexIndicesArray[startIdx++] = baseVertex + 0;
+        vertexIndicesArray[startIdx++] = baseVertex;
     }
 
     /**

@@ -27,13 +27,13 @@ public class SlCARenderer extends SlRenderer {
     private SlGoLArray golBoard;
 
     // Window manager reference
-    private SlWindowManager curWM;
+    private final SlWindowManager curWM;
 
     // Initialization flag
     private boolean isGoLInitialized;
 
     // File to load
-    private String inputFileName;
+    private final String inputFileName;
 
     /**
      * Constructor for Cellular Automation Renderer
@@ -77,7 +77,17 @@ public class SlCARenderer extends SlRenderer {
 
         // Set dimensions
         setRowsCols(rows, cols);
-        setTileWidthHeight(TILE_LENGTH, TILE_LENGTH);
+
+        // Calculate optimal tile size to fit window dynamically
+        int windowWidth = curWM.getWindowWidth();
+        int windowHeight = curWM.getWindowHeight();
+        int calculatedTileSize = calculateOptimalTileSize(rows, cols, windowWidth, windowHeight);
+
+        System.out.println("Window: " + windowWidth + "x" + windowHeight);
+        System.out.println("Grid: " + rows + "x" + cols);
+        System.out.println("Calculated tile size: " + calculatedTileSize + " pixels");
+
+        setTileWidthHeight(calculatedTileSize, calculatedTileSize);
 
         System.out.println("Initializing GoL board: " + rows + " rows x " + cols + " cols");
 
@@ -365,8 +375,7 @@ public class SlCARenderer extends SlRenderer {
             glBindVertexArray(vaoID);
 
             // Render each cell individually with its own color
-            int pinkCount = 0;
-            int grayCount = 0;
+            int count = 0;
 
             for (int row = 0; row < tileRows; row++) {
                 for (int col = 0; col < tileCols; col++) {
@@ -377,7 +386,7 @@ public class SlCARenderer extends SlRenderer {
                     if (isAlive) {
                         // Dark green/black for alive cells
                         COLOR_FACTOR.set(0.0f, 0.3f, 0.0f, 1.0f);
-                        pinkCount++;
+                        count++;
 
                         // Load the color uniform for this cell
                         if (shaderObjects[currentShaderIndex] != null) {
@@ -397,7 +406,7 @@ public class SlCARenderer extends SlRenderer {
 
             // Debug rendering on first frame
             if (frameCount == 0) {
-                System.out.println("Rendering: " + pinkCount + " alive cells (dark squares on pink background)");
+                System.out.println("Rendering: " + count + " alive cells (dark squares on pink background)");
             }
 
             // Unbind VAO
@@ -422,9 +431,6 @@ public class SlCARenderer extends SlRenderer {
         }
 
         System.out.println("Total frames rendered: " + frameCount);
-
-        // Cleanup
-        curWM.destroyGlfwWindow();
     }
 
     /**
@@ -461,5 +467,29 @@ public class SlCARenderer extends SlRenderer {
         }
 
         return null;
+    }
+
+    /**
+     * Calculate optimal tile size to fit the grid within the window
+     * with some padding, ensuring tiles are visible but not too large
+     */
+    private int calculateOptimalTileSize(int rows, int cols, int windowWidth, int windowHeight) {
+        // Leave padding around the edges (100 pixels total)
+        final int PADDING = 100;
+        int availableWidth = windowWidth - PADDING;
+        int availableHeight = windowHeight - PADDING;
+
+        // Calculate maximum tile size for each dimension
+        int tileSizeForWidth = availableWidth / cols;
+        int tileSizeForHeight = availableHeight / rows;
+
+        // Use the smaller of the two to ensure everything fits
+        int tileSize = Math.min(tileSizeForWidth, tileSizeForHeight);
+
+        // Enforce reasonable bounds
+        tileSize = Math.max(tileSize, 5); // Minimum 5 pixels (still visible)
+        tileSize = Math.min(tileSize, 200); // Maximum 200 pixels (not too huge)
+
+        return tileSize;
     }
 }

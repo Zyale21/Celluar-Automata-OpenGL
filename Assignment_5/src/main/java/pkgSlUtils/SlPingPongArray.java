@@ -85,13 +85,28 @@ public class SlPingPongArray {
     /** Count of ALIVE neighbors in the 8-neighborhood. */
     public int getNNSum(int row, int col) {
         int count = 0;
-        for (int dr = -1; dr <= 1; dr++)
-            for (int dc = -1; dc <= 1; dc++)
-                if (!(dr == 0 && dc == 0)) {
-                    int rr = row + dr, cc = col + dc;
-                    if (liveCellArray.inBounds(rr, cc) && liveCellArray.arrayData[rr][cc] != DEAD)
-                        count++;
+        for (int dr = -1; dr <= 1; dr++) {
+            for (int dc = -1; dc <= 1; dc++) {
+                if (dr == 0 && dc == 0) {
+                    continue;
                 }
+                int rr = row + dr;
+                int cc = col + dc;
+                if (rr < 0) {
+                    rr += NUM_ROWS;
+                } else if (rr >= NUM_ROWS) {
+                    rr -= NUM_ROWS;
+                }
+                if (cc < 0) {
+                    cc += NUM_COLS;
+                } else if (cc >= NUM_COLS) {
+                    cc -= NUM_COLS;
+                }
+                if (liveCellArray.arrayData[rr][cc] != DEAD) {
+                    count++;
+                }
+            }
+        }
         return count;
     }
 

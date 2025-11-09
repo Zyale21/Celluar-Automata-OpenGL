@@ -16,12 +16,12 @@ public class Driver {
         float[] camParams = { FRUSTUM_LEFT, FRUSTUM_RIGHT, FRUSTUM_BOTTOM, FRUSTUM_TOP, Z_NEAR, Z_FAR };
         final Vector3f myCameraLocation = new Vector3f(0, 0, 0.0f);
         SlCamera myCamera = new SlCamera(camParams, myCameraLocation);
-        String inputFile = (args.length > 0) ? args[0] : "";
-        SlRenderer currentScene = new SlCARenderer(my_win, myCamera, inputFile);
+        SlRenderer currentScene = new SlCARenderer(my_win, myCamera, args[0]);
 
         currentScene.initOpenGL();
         currentScene.initRendering(NUM_ROWS, NUM_COLS);
         currentScene.renderScene();
         my_win.destroyGlfwWindow();
+        my_win.terminate();
     } // public static void main(String[] args)
 } // public class Driver
