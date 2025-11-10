@@ -1,6 +1,7 @@
 //Zyale Brown-Sanger
-//Section 10
 //FALL 2025
+//LAB_5
+//SECTION 10
 
 package pkgSlUtils;
 

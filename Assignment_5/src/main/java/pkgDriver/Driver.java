@@ -1,3 +1,7 @@
+//Zyale Brown-Sanger
+//FALL 2025
+//LAB_5
+//SECTION 10
 package pkgDriver;
 
 import org.joml.Vector3f;
@@ -10,18 +14,19 @@ import static pkgDriver.SlSpot.*;
 
 public class Driver {
     public static void main(String[] args) {
-        SlWindowManager my_win = SlWindowManager.get(WIN_WIDTH, WIN_HEIGHT);
-        int NUM_ROWS = 19, NUM_COLS = 22;
+        SlWindowManager windowManager = SlWindowManager.get(WIN_WIDTH, WIN_HEIGHT);
+        int defaultRows = 19;
+        int defaultCols = 22;
 
-        float[] camParams = { FRUSTUM_LEFT, FRUSTUM_RIGHT, FRUSTUM_BOTTOM, FRUSTUM_TOP, Z_NEAR, Z_FAR };
-        final Vector3f myCameraLocation = new Vector3f(0, 0, 0.0f);
-        SlCamera myCamera = new SlCamera(camParams, myCameraLocation);
-        SlRenderer currentScene = new SlCARenderer(my_win, myCamera, args[0]);
+        float[] cameraFrustum = { FRUSTUM_LEFT, FRUSTUM_RIGHT, FRUSTUM_BOTTOM, FRUSTUM_TOP, Z_NEAR, Z_FAR };
+        final Vector3f cameraLocation = new Vector3f(0, 0, 0.0f);
+        SlCamera camera = new SlCamera(cameraFrustum, cameraLocation);
+        SlRenderer gameRenderer = new SlCARenderer(windowManager, camera, args[0]);
 
-        currentScene.initOpenGL();
-        currentScene.initRendering(NUM_ROWS, NUM_COLS);
-        currentScene.renderScene();
-        my_win.destroyGlfwWindow();
-        my_win.terminate();
+        gameRenderer.initOpenGL();
+        gameRenderer.initRendering(defaultRows, defaultCols);
+        gameRenderer.renderScene();
+        windowManager.destroyGlfwWindow();
+        windowManager.terminate();
     } // public static void main(String[] args)
 } // public class Driver

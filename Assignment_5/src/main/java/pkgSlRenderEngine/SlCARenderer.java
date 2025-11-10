@@ -1,3 +1,7 @@
+//Zyale Brown-Sanger
+//FALL 2025
+//LAB_5
+//SECTION 10
 package pkgSlRenderEngine;
 
 import org.joml.Vector4f;
@@ -24,25 +28,21 @@ public class SlCARenderer extends SlRenderer {
     private static final Vector4f ALIVE_CELL_COLOR = new Vector4f(0.0f, 0.3f, 0.0f, 1.0f); // Dark green
 
     // Game of Life board
-    private SlGoLArray golBoard;
+    private SlGoLArray gameBoard;
 
     // Window manager reference
-    private final SlWindowManager curWM;
-
-    // Initialization flag
-    private boolean isGoLInitialized;
+    private final SlWindowManager windowManager;
 
     // File to load
-    private final String inputFileName;
+    private final String initialStateFile;
 
     /**
      * Constructor for Cellular Automation Renderer
      */
     public SlCARenderer(SlWindowManager wm, SlCamera camera, String fileName) {
         super(wm, camera);
-        this.curWM = wm;
-        this.inputFileName = fileName;
-        this.isGoLInitialized = false;
+        this.windowManager = wm;
+        this.initialStateFile = fileName;
         this.VPT = 4; // 4 vertices per tile (quad)
         this.IPT = 6; // 6 indices per tile (2 triangles)
         this.FPV = 3; // 3 floats per vertex (x, y, z only - no color)
@@ -55,7 +55,7 @@ public class SlCARenderer extends SlRenderer {
     @Override
     public void initRendering(int rows, int cols) {
         // Read dimensions from file first if file is provided
-        String resolvedInputFile = resolveInputFile(inputFileName);
+        String resolvedInputFile = resolveInputFile(initialStateFile);
         if (resolvedInputFile != null) {
             System.out.println("Attempting to load file: " + resolvedInputFile);
             System.out.println("Working directory: " + System.getProperty("user.dir"));
@@ -69,8 +69,8 @@ public class SlCARenderer extends SlRenderer {
                 System.err.println("WARNING: Could not read dimensions from file: " + resolvedInputFile);
                 System.err.println("Using default dimensions: " + rows + "x" + cols);
             }
-        } else if (inputFileName != null && !inputFileName.isEmpty()) {
-            System.err.println("WARNING: Could not locate file: " + inputFileName);
+        } else if (initialStateFile != null && !initialStateFile.isEmpty()) {
+            System.err.println("WARNING: Could not locate file: " + initialStateFile);
             System.err.println("Working directory: " + System.getProperty("user.dir"));
             System.err.println("Using default dimensions: " + rows + "x" + cols);
         }
@@ -79,23 +79,28 @@ public class SlCARenderer extends SlRenderer {
         setRowsCols(rows, cols);
 
         // Calculate optimal tile size to fit window dynamically
-        int windowWidth = curWM.getWindowWidth();
-        int windowHeight = curWM.getWindowHeight();
+        int windowWidth = windowManager.getWindowWidth();
+        int windowHeight = windowManager.getWindowHeight();
         int calculatedTileSize = calculateOptimalTileSize(rows, cols, windowWidth, windowHeight);
 
         System.out.println("Window: " + windowWidth + "x" + windowHeight);
         System.out.println("Grid: " + rows + "x" + cols);
         System.out.println("Calculated tile size: " + calculatedTileSize + " pixels");
 
-        setTileWidthHeight(calculatedTileSize, calculatedTileSize);
+        int tileSizeToUse = TILE_LENGTH;
+        if (tileSizeToUse <= 0) {
+            tileSizeToUse = calculatedTileSize;
+        }
+        setTileWidthHeight(tileSizeToUse, tileSizeToUse);
+        System.out.println("Tile size in use: " + tileSizeToUse + " pixels");
 
         System.out.println("Initializing GoL board: " + rows + " rows x " + cols + " cols");
 
         // Create Game of Life board with correct dimensions
-        golBoard = new SlGoLArray(rows, cols);
+        gameBoard = new SlGoLArray(rows, cols);
 
         // Initialize with all dead cells first (ensure array is not null)
-        int[][] liveArray = golBoard.getLiveArray();
+        int[][] liveArray = gameBoard.getLiveArray();
         if (liveArray != null) {
             for (int r = 0; r < rows; r++) {
                 for (int c = 0; c < cols; c++) {
@@ -110,10 +115,10 @@ public class SlCARenderer extends SlRenderer {
             System.out.println("Loading file: " + resolvedInputFile);
 
             try {
-                golBoard.loadFile(resolvedInputFile);
+                gameBoard.loadFile(resolvedInputFile);
 
                 // Verify the board loaded correctly
-                liveArray = golBoard.getLiveArray();
+                liveArray = gameBoard.getLiveArray();
                 if (liveArray != null) {
                     // Count alive cells
                     int aliveCount = 0;
@@ -155,7 +160,7 @@ public class SlCARenderer extends SlRenderer {
         // If file didn't load or all cells are dead, create a test pattern
         if (!fileLoaded) {
             System.out.println("\n⚠ File not loaded. Creating test pattern instead...");
-            liveArray = golBoard.getLiveArray();
+            liveArray = gameBoard.getLiveArray();
 
             if (liveArray != null) {
                 // Create a simple glider pattern for testing
@@ -163,22 +168,22 @@ public class SlCARenderer extends SlRenderer {
                 int midCol = cols / 2;
 
                 // Glider pattern
-                golBoard.setCellAlive(midRow, midCol + 1);
-                golBoard.setCellAlive(midRow + 1, midCol + 2);
-                golBoard.setCellAlive(midRow + 2, midCol);
-                golBoard.setCellAlive(midRow + 2, midCol + 1);
-                golBoard.setCellAlive(midRow + 2, midCol + 2);
+                gameBoard.setCellAlive(midRow, midCol + 1);
+                gameBoard.setCellAlive(midRow + 1, midCol + 2);
+                gameBoard.setCellAlive(midRow + 2, midCol);
+                gameBoard.setCellAlive(midRow + 2, midCol + 1);
+                gameBoard.setCellAlive(midRow + 2, midCol + 2);
 
                 // Add some blocks
-                golBoard.setCellAlive(2, 2);
-                golBoard.setCellAlive(2, 3);
-                golBoard.setCellAlive(3, 2);
-                golBoard.setCellAlive(3, 3);
+                gameBoard.setCellAlive(2, 2);
+                gameBoard.setCellAlive(2, 3);
+                gameBoard.setCellAlive(3, 2);
+                gameBoard.setCellAlive(3, 3);
 
-                golBoard.setCellAlive(rows - 3, cols - 3);
-                golBoard.setCellAlive(rows - 3, cols - 2);
-                golBoard.setCellAlive(rows - 2, cols - 3);
-                golBoard.setCellAlive(rows - 2, cols - 2);
+                gameBoard.setCellAlive(rows - 3, cols - 3);
+                gameBoard.setCellAlive(rows - 3, cols - 2);
+                gameBoard.setCellAlive(rows - 2, cols - 3);
+                gameBoard.setCellAlive(rows - 2, cols - 2);
 
                 int aliveCount = 13; // We just added 13 cells
                 System.out.println("✓ Created test pattern with " + aliveCount + " alive cells");
@@ -188,8 +193,6 @@ public class SlCARenderer extends SlRenderer {
                 System.err.println("  Check SlGoLArray and SlPingPongArray initialization");
             }
         }
-
-        isGoLInitialized = true;
 
         // Create shader using the actual shader files (vs_0.glsl, fs_0.glsl)
         createShaderObject("vs_0.glsl", "fs_0.glsl", 0);
@@ -255,7 +258,7 @@ public class SlCARenderer extends SlRenderer {
      * Generate vertex array based on Game of Life state (position only)
      */
     private void generateLCVertexArray() {
-        int[][] liveArray = golBoard.getLiveArray();
+        int[][] liveArray = gameBoard.getLiveArray();
 
         // Safety check
         if (liveArray == null) {
@@ -265,11 +268,31 @@ public class SlCARenderer extends SlRenderer {
 
         int vertexIdx = 0;
 
+        int windowHeight = windowManager.getWindowHeight();
+        float tileWidthF = tileWidth;
+        float tileHeightF = tileHeight;
+        if (tileWidthF <= 0 || tileHeightF <= 0) {
+            float fallback = TILE_LENGTH;
+            if (fallback <= 0) {
+                fallback = 1.0f;
+            }
+            tileWidthF = fallback;
+            tileHeightF = fallback;
+        }
+
+        // Ensure square tiles by matching width and height
+        float tileSize = Math.min(tileWidthF, tileHeightF);
+        tileWidthF = tileSize;
+        tileHeightF = tileSize;
+
+        float tilePadding = TILE_PADDING;
+        float tileOffset = TILE_OFFSET;
+
         for (int row = 0; row < tileRows; row++) {
             for (int col = 0; col < tileCols; col++) {
                 // Calculate tile position with padding and offset
-                float x = TILE_OFFSET + col * (TILE_LENGTH + TILE_PADDING);
-                float y = TILE_OFFSET + row * (TILE_LENGTH + TILE_PADDING);
+                float x = tileOffset + col * (tileWidthF + tilePadding);
+                float y = windowHeight - tileOffset - tileHeightF - row * (tileHeightF + tilePadding);
 
                 // Bottom-left vertex (x, y, z only)
                 vertexFloatsArray[vertexIdx++] = x;
@@ -277,18 +300,18 @@ public class SlCARenderer extends SlRenderer {
                 vertexFloatsArray[vertexIdx++] = 0.0f;
 
                 // Bottom-right vertex
-                vertexFloatsArray[vertexIdx++] = x + TILE_LENGTH;
+                vertexFloatsArray[vertexIdx++] = x + tileWidthF;
                 vertexFloatsArray[vertexIdx++] = y;
                 vertexFloatsArray[vertexIdx++] = 0.0f;
 
                 // Top-right vertex
-                vertexFloatsArray[vertexIdx++] = x + TILE_LENGTH;
-                vertexFloatsArray[vertexIdx++] = y + TILE_LENGTH;
+                vertexFloatsArray[vertexIdx++] = x + tileWidthF;
+                vertexFloatsArray[vertexIdx++] = y + tileHeightF;
                 vertexFloatsArray[vertexIdx++] = 0.0f;
 
                 // Top-left vertex
                 vertexFloatsArray[vertexIdx++] = x;
-                vertexFloatsArray[vertexIdx++] = y + TILE_LENGTH;
+                vertexFloatsArray[vertexIdx++] = y + tileHeightF;
                 vertexFloatsArray[vertexIdx++] = 0.0f;
             }
         }
@@ -315,14 +338,14 @@ public class SlCARenderer extends SlRenderer {
         int lastAliveCount = -1;
 
         // Main render loop
-        while (!curWM.shouldClose()) {
-            curWM.pollEvents();
+        while (!windowManager.shouldClose()) {
+            windowManager.pollEvents();
 
             // Clear buffers
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             // Get current Game of Life state
-            int[][] liveArray = golBoard.getLiveArray();
+            int[][] liveArray = gameBoard.getLiveArray();
 
             // Safety check
             if (liveArray == null) {
@@ -413,17 +436,18 @@ public class SlCARenderer extends SlRenderer {
             glBindVertexArray(0);
 
             // Swap buffers
-            curWM.swapBuffers();
+            windowManager.swapBuffers();
 
             // Update Game of Life to next generation
-            golBoard.onTickUpdate();
+            gameBoard.onTickUpdate();
 
             frameCount++;
 
             // Sleep if configured
-            if (SLEEP_INTERVAL != 0) {
+            int frameSleepInterval = getFrameSleepInterval();
+            if (frameSleepInterval > 0) {
                 try {
-                    Thread.sleep(SLEEP_INTERVAL);
+                    Thread.sleep(frameSleepInterval);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
@@ -431,6 +455,10 @@ public class SlCARenderer extends SlRenderer {
         }
 
         System.out.println("Total frames rendered: " + frameCount);
+    }
+
+    private int getFrameSleepInterval() {
+        return SLEEP_INTERVAL;
     }
 
     /**
@@ -474,10 +502,10 @@ public class SlCARenderer extends SlRenderer {
      * with some padding, ensuring tiles are visible but not too large
      */
     private int calculateOptimalTileSize(int rows, int cols, int windowWidth, int windowHeight) {
-        // Leave padding around the edges (100 pixels total)
-        final int PADDING = 100;
-        int availableWidth = windowWidth - PADDING;
-        int availableHeight = windowHeight - PADDING;
+        int horizontalPadding = Math.max(0, TILE_OFFSET * 2);
+        int verticalPadding = Math.max(0, TILE_OFFSET * 2);
+        int availableWidth = Math.max(1, windowWidth - horizontalPadding);
+        int availableHeight = Math.max(1, windowHeight - verticalPadding);
 
         // Calculate maximum tile size for each dimension
         int tileSizeForWidth = availableWidth / cols;

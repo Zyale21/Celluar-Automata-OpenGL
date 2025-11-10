@@ -1,7 +1,7 @@
 //Zyale Brown-Sanger
-//SECTION 10
 //FALL 2025
-//LAB_3
+//LAB_5
+//SECTION 10
 package pkgSlUtils;
 
 import org.lwjgl.glfw.*;
@@ -13,7 +13,7 @@ import static org.lwjgl.system.MemoryUtil.*;
 import static pkgDriver.SlSpot.WINDOW_TITLE;
 
 public class SlWindowManager {
-    private long window;
+    private long glfwWindowHandle;
     private int windowWidth;
     private int windowHeight;
     private final String windowTitle;
@@ -45,23 +45,23 @@ public class SlWindowManager {
         glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
         glfwWindowHint(GLFW_SAMPLES, 4); // MSAA
 
-        window = glfwCreateWindow(windowWidth, windowHeight, windowTitle, NULL, NULL);
+        glfwWindowHandle = glfwCreateWindow(windowWidth, windowHeight, windowTitle, NULL, NULL);
 
-        if (window == NULL) {
+        if (glfwWindowHandle == NULL) {
             throw new RuntimeException("Failed to create the GLFW window");
         }
 
         setupCallbacks();
 
         glfwGetVideoMode(glfwGetPrimaryMonitor());
-        glfwSetWindowPos(window, 100, 100);
-        glfwMakeContextCurrent(window);
+        glfwSetWindowPos(glfwWindowHandle, 100, 100);
+        glfwMakeContextCurrent(glfwWindowHandle);
         glfwSwapInterval(1); // VSync
-        glfwShowWindow(window);
+        glfwShowWindow(glfwWindowHandle);
     }
 
     private void setupCallbacks() {
-        glfwSetKeyCallback(window, keyCallback = new GLFWKeyCallback() {
+        glfwSetKeyCallback(glfwWindowHandle, keyCallback = new GLFWKeyCallback() {
             public void invoke(long window, int key, int scancode, int action, int mods) {
                 if (key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE) {
                     glfwSetWindowShouldClose(window, true);
@@ -69,7 +69,7 @@ public class SlWindowManager {
             }
         });
 
-        glfwSetFramebufferSizeCallback(window, fbCallback = new GLFWFramebufferSizeCallback() {
+        glfwSetFramebufferSizeCallback(glfwWindowHandle, fbCallback = new GLFWFramebufferSizeCallback() {
             public void invoke(long window, int w, int h) {
                 if (w > 0 && h > 0) {
                     windowWidth = w;
@@ -80,7 +80,7 @@ public class SlWindowManager {
     }
 
     public boolean shouldClose() {
-        return glfwWindowShouldClose(window);
+        return glfwWindowShouldClose(glfwWindowHandle);
     }
 
     public void pollEvents() {
@@ -88,15 +88,15 @@ public class SlWindowManager {
     }
 
     public void swapBuffers() {
-        glfwSwapBuffers(window);
+        glfwSwapBuffers(glfwWindowHandle);
     }
 
     public void getFramebufferSize(int[] width, int[] height) {
-        glfwGetFramebufferSize(window, width, height);
+        glfwGetFramebufferSize(glfwWindowHandle, width, height);
     }
 
     public void destroyGlfwWindow() {
-        glfwDestroyWindow(window);
+        glfwDestroyWindow(glfwWindowHandle);
         keyCallback.free();
         fbCallback.free();
     }

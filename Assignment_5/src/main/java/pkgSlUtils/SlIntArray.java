@@ -1,6 +1,7 @@
 //Zyale Brown-Sanger
-//SECTION 10
 //FALL 2025
+//LAB_5
+//SECTION 10
 package pkgSlUtils;
 
 import java.io.*;
@@ -150,27 +151,48 @@ public class SlIntArray {
     }
 
     /** 8-neighbor coordinate list (Moore neighborhood) within bounds. */
-    public SlRCPair[] getNearestNeighborsArray(int row, int col) {
-        java.util.ArrayList<SlRCPair> list = new java.util.ArrayList<>(8);
-        for (int dr = -1; dr <= 1; dr++)
-            for (int dc = -1; dc <= 1; dc++)
-                if (!(dr == 0 && dc == 0) && inBounds(row + dr, col + dc))
-                    list.add(new SlRCPair(row + dr, col + dc));
-        return list.toArray(new SlRCPair[0]);
+    public SlRCPair[] getImmediateNeighborPairs(int row, int col) {
+        java.util.ArrayList<SlRCPair> neighborPairs = new java.util.ArrayList<>(8);
+        for (int deltaRow = -1; deltaRow <= 1; deltaRow++) {
+            for (int deltaCol = -1; deltaCol <= 1; deltaCol++) {
+                if ((deltaRow == 0 && deltaCol == 0)) {
+                    continue;
+                }
+                int candidateRow = row + deltaRow;
+                int candidateCol = col + deltaCol;
+                if (inBounds(candidateRow, candidateCol)) {
+                    neighborPairs.add(new SlRCPair(candidateRow, candidateCol));
+                }
+            }
+        }
+        return neighborPairs.toArray(new SlRCPair[0]);
     }
 
     /**
      * "Next-nearest" here: all cells with Chebyshev distance == 2 within bounds.
      */
-    public SlRCPair[] getNextNearestNeighborArray(int row, int col) {
-        java.util.ArrayList<SlRCPair> list = new java.util.ArrayList<>();
-        for (int dr = -2; dr <= 2; dr++) {
-            for (int dc = -2; dc <= 2; dc++) {
-                if (Math.max(Math.abs(dr), Math.abs(dc)) == 2 && inBounds(row + dr, col + dc))
-                    list.add(new SlRCPair(row + dr, col + dc));
+    public SlRCPair[] getSecondRingNeighborPairs(int row, int col) {
+        java.util.ArrayList<SlRCPair> neighborPairs = new java.util.ArrayList<>();
+        for (int deltaRow = -2; deltaRow <= 2; deltaRow++) {
+            for (int deltaCol = -2; deltaCol <= 2; deltaCol++) {
+                if (Math.max(Math.abs(deltaRow), Math.abs(deltaCol)) == 2) {
+                    int candidateRow = row + deltaRow;
+                    int candidateCol = col + deltaCol;
+                    if (inBounds(candidateRow, candidateCol)) {
+                        neighborPairs.add(new SlRCPair(candidateRow, candidateCol));
+                    }
+                }
             }
         }
-        return list.toArray(new SlRCPair[0]);
+        return neighborPairs.toArray(new SlRCPair[0]);
+    }
+
+    public SlRCPair[] getNearestNeighborsArray(int row, int col) {
+        return getImmediateNeighborPairs(row, col);
+    }
+
+    public SlRCPair[] getNextNearestNeighborArray(int row, int col) {
+        return getSecondRingNeighborPairs(row, col);
     }
 
     public void printArray(String label) {

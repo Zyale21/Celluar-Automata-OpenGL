@@ -1,3 +1,7 @@
+//Zyale Brown-Sanger
+//FALL 2025
+//LAB_5
+//SECTION 10
 // Conway's Game of Life state container built on top of SlPingPongArray
 package pkgSlUtils;
 

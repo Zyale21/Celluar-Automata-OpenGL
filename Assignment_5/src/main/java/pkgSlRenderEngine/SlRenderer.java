@@ -1,15 +1,13 @@
+//Zyale Brown-Sanger
+//FALL 2025
+//LAB_5
+//SECTION 10
 package pkgSlRenderEngine;
 
-import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL;
 import pkgSlUtils.SlWindowManager;
 
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-
 import static org.lwjgl.opengl.GL11.*;
-import static org.lwjgl.opengl.GL15.*;
-import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.opengl.GL30.*;
 
 public abstract class SlRenderer {
@@ -20,7 +18,6 @@ public abstract class SlRenderer {
     protected int vaoID;
     protected int vboID;
     protected int eboID;
-    protected IntBuffer VertexIndicesBuffer;
 
     // Shader management
     protected SlShaderObject[] shaderObjects;
@@ -46,8 +43,8 @@ public abstract class SlRenderer {
     protected int vpoIndex; // vertex point index
 
     // Components
-    protected SlWindowManager my_wm;
-    protected SlCamera my_camera;
+    protected SlWindowManager windowManager;
+    protected SlCamera camera;
 
     // Color uniform
     protected org.joml.Vector4f COLOR_FACTOR;
@@ -56,8 +53,8 @@ public abstract class SlRenderer {
      * Base constructor for renderer
      */
     public SlRenderer(SlWindowManager wm, SlCamera camera) {
-        this.my_wm = wm;
-        this.my_camera = camera;
+        this.windowManager = wm;
+        this.camera = camera;
         this.shaderObjects = new SlShaderObject[MAX_SHADER_OBJECTS];
         this.currentShaderIndex = 0;
         this.SET_SHADER = false;
@@ -69,7 +66,7 @@ public abstract class SlRenderer {
      * Initialize OpenGL context and capabilities
      */
     public void initOpenGL() {
-        my_wm.initialize();
+        windowManager.initialize();
         GL.createCapabilities();
 
         glEnable(GL_BLEND);
@@ -322,8 +319,8 @@ public abstract class SlRenderer {
     public void loadUniformVariables() {
         if (shaderObjects[currentShaderIndex] != null) {
             shaderObjects[currentShaderIndex].set_shader_program();
-            shaderObjects[currentShaderIndex].loadMatrix4f("uProjMatrix", my_camera.getProjectionMatrix());
-            shaderObjects[currentShaderIndex].loadMatrix4f("uViewMatrix", my_camera.getViewMatrix());
+            shaderObjects[currentShaderIndex].loadMatrix4f("uProjMatrix", camera.getProjectionMatrix());
+            shaderObjects[currentShaderIndex].loadMatrix4f("uViewMatrix", camera.getViewMatrix());
             shaderObjects[currentShaderIndex].loadVector4f("COLOR_FACTOR", COLOR_FACTOR);
         }
     }

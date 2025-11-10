@@ -1,3 +1,7 @@
+//Zyale Brown-Sanger
+//FALL 2025
+//LAB_5
+//SECTION 10
 package pkgSlRenderEngine;
 
 import org.joml.Matrix4f;
