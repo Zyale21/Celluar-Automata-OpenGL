@@ -12,6 +12,9 @@ import pkgSlUtils.SlWindowManager;
 import java.io.File;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.opengl.GL15.*;
@@ -27,14 +30,15 @@ public class SlCARenderer extends SlRenderer {
     // Cell color - dark squares for ALIVE cells only
     private static final Vector4f ALIVE_CELL_COLOR = new Vector4f(0.0f, 0.3f, 0.0f, 1.0f); // Dark green
 
-    // Game of Life board
-    private SlGoLArray gameBoard;
+    // Game of Life grid state manager
+    private SlGoLArray lifeGrid;
 
     // Window manager reference
     private final SlWindowManager windowManager;
 
     // File to load
     private final String initialStateFile;
+    private Path cachedProjectRoot;
 
     /**
      * Constructor for Cellular Automation Renderer
@@ -97,14 +101,14 @@ public class SlCARenderer extends SlRenderer {
         System.out.println("Initializing GoL board: " + rows + " rows x " + cols + " cols");
 
         // Create Game of Life board with correct dimensions
-        gameBoard = new SlGoLArray(rows, cols);
+        lifeGrid = new SlGoLArray(rows, cols);
 
         // Initialize with all dead cells first (ensure array is not null)
-        int[][] liveArray = gameBoard.getLiveArray();
-        if (liveArray != null) {
+        int[][] cellStateMatrix = lifeGrid.getLiveArray();
+        if (cellStateMatrix != null) {
             for (int r = 0; r < rows; r++) {
                 for (int c = 0; c < cols; c++) {
-                    liveArray[r][c] = 0; // Explicitly set to dead
+                    cellStateMatrix[r][c] = 0; // Explicitly set to dead
                 }
             }
         }
@@ -115,16 +119,16 @@ public class SlCARenderer extends SlRenderer {
             System.out.println("Loading file: " + resolvedInputFile);
 
             try {
-                gameBoard.loadFile(resolvedInputFile);
+                lifeGrid.loadFile(resolvedInputFile);
 
                 // Verify the board loaded correctly
-                liveArray = gameBoard.getLiveArray();
-                if (liveArray != null) {
+                cellStateMatrix = lifeGrid.getLiveArray();
+                if (cellStateMatrix != null) {
                     // Count alive cells
                     int aliveCount = 0;
                     for (int r = 0; r < rows; r++) {
                         for (int c = 0; c < cols; c++) {
-                            if (liveArray[r][c] == 1) {
+                            if (cellStateMatrix[r][c] == 1) {
                                 aliveCount++;
                             }
                         }
@@ -140,7 +144,7 @@ public class SlCARenderer extends SlRenderer {
                         for (int r = 0; r < Math.min(rows, 5); r++) {
                             System.out.print("  Row " + r + ": ");
                             for (int c = 0; c < Math.min(cols, 16); c++) {
-                                System.out.print(liveArray[r][c] == 1 ? "█" : "·");
+                                System.out.print(cellStateMatrix[r][c] == 1 ? "█" : "·");
                             }
                             System.out.println();
                         }
@@ -160,30 +164,30 @@ public class SlCARenderer extends SlRenderer {
         // If file didn't load or all cells are dead, create a test pattern
         if (!fileLoaded) {
             System.out.println("\n⚠ File not loaded. Creating test pattern instead...");
-            liveArray = gameBoard.getLiveArray();
+            cellStateMatrix = lifeGrid.getLiveArray();
 
-            if (liveArray != null) {
+            if (cellStateMatrix != null) {
                 // Create a simple glider pattern for testing
                 int midRow = rows / 2;
                 int midCol = cols / 2;
 
                 // Glider pattern
-                gameBoard.setCellAlive(midRow, midCol + 1);
-                gameBoard.setCellAlive(midRow + 1, midCol + 2);
-                gameBoard.setCellAlive(midRow + 2, midCol);
-                gameBoard.setCellAlive(midRow + 2, midCol + 1);
-                gameBoard.setCellAlive(midRow + 2, midCol + 2);
+                lifeGrid.setCellAlive(midRow, midCol + 1);
+                lifeGrid.setCellAlive(midRow + 1, midCol + 2);
+                lifeGrid.setCellAlive(midRow + 2, midCol);
+                lifeGrid.setCellAlive(midRow + 2, midCol + 1);
+                lifeGrid.setCellAlive(midRow + 2, midCol + 2);
 
                 // Add some blocks
-                gameBoard.setCellAlive(2, 2);
-                gameBoard.setCellAlive(2, 3);
-                gameBoard.setCellAlive(3, 2);
-                gameBoard.setCellAlive(3, 3);
+                lifeGrid.setCellAlive(2, 2);
+                lifeGrid.setCellAlive(2, 3);
+                lifeGrid.setCellAlive(3, 2);
+                lifeGrid.setCellAlive(3, 3);
 
-                gameBoard.setCellAlive(rows - 3, cols - 3);
-                gameBoard.setCellAlive(rows - 3, cols - 2);
-                gameBoard.setCellAlive(rows - 2, cols - 3);
-                gameBoard.setCellAlive(rows - 2, cols - 2);
+                lifeGrid.setCellAlive(rows - 3, cols - 3);
+                lifeGrid.setCellAlive(rows - 3, cols - 2);
+                lifeGrid.setCellAlive(rows - 2, cols - 3);
+                lifeGrid.setCellAlive(rows - 2, cols - 2);
 
                 int aliveCount = 13; // We just added 13 cells
                 System.out.println("✓ Created test pattern with " + aliveCount + " alive cells");
@@ -258,11 +262,11 @@ public class SlCARenderer extends SlRenderer {
      * Generate vertex array based on Game of Life state (position only)
      */
     private void generateLCVertexArray() {
-        int[][] liveArray = gameBoard.getLiveArray();
+        int[][] cellStateMatrix = lifeGrid.getLiveArray();
 
         // Safety check
-        if (liveArray == null) {
-            System.err.println("WARNING: liveArray is null in generateLCVertexArray");
+        if (cellStateMatrix == null) {
+            System.err.println("WARNING: cellStateMatrix is null in generateLCVertexArray");
             return;
         }
 
@@ -345,11 +349,11 @@ public class SlCARenderer extends SlRenderer {
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
             // Get current Game of Life state
-            int[][] liveArray = gameBoard.getLiveArray();
+            int[][] cellStateMatrix = lifeGrid.getLiveArray();
 
             // Safety check
-            if (liveArray == null) {
-                System.err.println("ERROR: liveArray is null!");
+            if (cellStateMatrix == null) {
+                System.err.println("ERROR: cellStateMatrix is null!");
                 break;
             }
 
@@ -358,7 +362,7 @@ public class SlCARenderer extends SlRenderer {
                 int aliveCount = 0;
                 for (int r = 0; r < tileRows; r++) {
                     for (int c = 0; c < tileCols; c++) {
-                        if (liveArray[r][c] == 1) {
+                        if (cellStateMatrix[r][c] == 1) {
                             aliveCount++;
                         }
                     }
@@ -376,7 +380,7 @@ public class SlCARenderer extends SlRenderer {
                     for (int r = 0; r < Math.min(5, tileRows); r++) {
                         System.out.print("Row " + r + ": ");
                         for (int c = 0; c < Math.min(10, tileCols); c++) {
-                            System.out.print(liveArray[r][c] + " ");
+                            System.out.print(cellStateMatrix[r][c] + " ");
                         }
                         System.out.println();
                     }
@@ -398,18 +402,18 @@ public class SlCARenderer extends SlRenderer {
             glBindVertexArray(vaoID);
 
             // Render each cell individually with its own color
-            int count = 0;
+            int renderedAliveCellCount = 0;
 
             for (int row = 0; row < tileRows; row++) {
                 for (int col = 0; col < tileCols; col++) {
                     // Determine cell state (check if alive)
-                    boolean isAlive = (liveArray[row][col] == 1);
+                    boolean isAlive = (cellStateMatrix[row][col] == 1);
 
                     // ONLY render alive cells (dead cells show background)
                     if (isAlive) {
                         // Dark green/black for alive cells
                         COLOR_FACTOR.set(0.0f, 0.3f, 0.0f, 1.0f);
-                        count++;
+                        renderedAliveCellCount++;
 
                         // Load the color uniform for this cell
                         if (shaderObjects[currentShaderIndex] != null) {
@@ -429,7 +433,8 @@ public class SlCARenderer extends SlRenderer {
 
             // Debug rendering on first frame
             if (frameCount == 0) {
-                System.out.println("Rendering: " + count + " alive cells (dark squares on pink background)");
+                System.out.println(
+                        "Rendering: " + renderedAliveCellCount + " alive cells (dark squares on pink background)");
             }
 
             // Unbind VAO
@@ -439,7 +444,7 @@ public class SlCARenderer extends SlRenderer {
             windowManager.swapBuffers();
 
             // Update Game of Life to next generation
-            gameBoard.onTickUpdate();
+            lifeGrid.onTickUpdate();
 
             frameCount++;
 
@@ -481,20 +486,38 @@ public class SlCARenderer extends SlRenderer {
             return cwdCandidate.getAbsolutePath();
         }
 
-        // Check inside assets/ and assets/input/ directories using the base filename
-        String baseName = new File(requestedPath).getName();
-        File assetsCandidate = new File(System.getProperty("user.dir"), "assets" + File.separator + baseName);
-        if (assetsCandidate.isFile()) {
-            return assetsCandidate.getAbsolutePath();
-        }
+        Path projectRoot = locateProjectRoot();
+        if (projectRoot != null) {
+            Path directRootPath = projectRoot.resolve(requestedPath);
+            if (Files.isRegularFile(directRootPath)) {
+                return directRootPath.toAbsolutePath().toString();
+            }
 
-        File assetsInputCandidate = new File(System.getProperty("user.dir"),
-                "assets" + File.separator + "input" + File.separator + baseName);
-        if (assetsInputCandidate.isFile()) {
-            return assetsInputCandidate.getAbsolutePath();
+            String baseName = new File(requestedPath).getName();
+            Path baseNamePath = projectRoot.resolve(baseName);
+            if (Files.isRegularFile(baseNamePath)) {
+                return baseNamePath.toAbsolutePath().toString();
+            }
         }
 
         return null;
+    }
+
+    private Path locateProjectRoot() {
+        if (cachedProjectRoot != null) {
+            return cachedProjectRoot;
+        }
+
+        Path current = Paths.get(System.getProperty("user.dir")).toAbsolutePath();
+        while (current != null) {
+            if (Files.exists(current.resolve("build.gradle")) || Files.exists(current.resolve("settings.gradle"))
+                    || Files.exists(current.resolve("gradlew"))) {
+                cachedProjectRoot = current;
+                break;
+            }
+            current = current.getParent();
+        }
+        return cachedProjectRoot;
     }
 
     /**
